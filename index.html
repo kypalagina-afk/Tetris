@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Тетрис</title>
+<style>body{background:#111;color:white;text-align:center;font:20px sans-serif}canvas{border:2px solid}</style>
+<h3>Тетрис — <b id="s">0</b></h3><canvas id="c" width="200" height="400"></canvas><p>← → ↑ ↓</p>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),W=10,H=20,Z=20,S=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
+let a=Array.from({length:H},()=>Array(W).fill(0)),p,n=0;
+function add(){p={m:S[Math.random()*7|0],x:3,y:0,c:1+Math.random()*6|0};if(hit())a=a.map(r=>r.fill(0)),n=0}
+function hit(){return p.m.some((r,y)=>r.some((v,x)=>v&&(a[p.y+y]?.[p.x+x]??1)))}
+function move(x,y){p.x+=x;p.y+=y;if(hit()){p.x-=x;p.y-=y;if(y){p.m.map((r,Y)=>r.map((v,X)=>v&&(a[p.y+Y][p.x+X]=p.c)));let l=a.length;a=a.filter(r=>r.some(v=>!v));n+=l-a.length;while(a.length<H)a.unshift(Array(W).fill(0));s.textContent=n;add()}}}
+function rot(){let m=p.m;p.m=m[0].map((_,i)=>m.map(r=>r[i]).reverse());if(hit())p.m=m}
+function draw(){g.fillStyle='#000';g.fillRect(0,0,200,400);[...a,...[]].map((r,y)=>r.map((v,x)=>box(v,x,y)));p.m.map((r,y)=>r.map((v,x)=>box(v&&p.c,p.x+x,p.y+y)))}
+function box(v,x,y){if(v){g.fillStyle=`hsl(${v*50} 80% 55%)`;g.fillRect(x*Z,y*Z,19,19)}}
+onkeydown=e=>({ArrowLeft:()=>move(-1,0),ArrowRight:()=>move(1,0),ArrowDown:()=>move(0,1),ArrowUp:rot}[e.key]?.());add();setInterval(()=>{move(0,1);draw()},400)
+</script>
