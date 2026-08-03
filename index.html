@@ -1,14 +1,47 @@
-<!doctype html><meta charset="utf-8"><title>Тетрис</title>
-<style>body{background:#111;color:white;text-align:center;font:20px sans-serif}canvas{border:2px solid}</style>
-<h3>Тетрис — <b id="s">0</b></h3><canvas id="c" width="200" height="400"></canvas><p>← → ↑ ↓</p>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Tetris</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;color:#eef;font:700 16px system-ui;background:radial-gradient(circle at 50% 20%,#19245d,#070918 55%,#02030a)}
+body:before{content:"";position:fixed;inset:-50%;background:linear-gradient(90deg,transparent,#6af2ff12,transparent);transform:rotate(-25deg);animation:bg 8s linear infinite}@keyframes bg{to{transform:translateX(35%) rotate(-25deg)}}
+.game{position:relative;display:flex;gap:24px;padding:24px;border:1px solid #6af2ff55;border-radius:28px;background:#0b1025cc;box-shadow:0 30px 70px #000b,inset 0 1px #fff2;backdrop-filter:blur(12px)}
+.board{position:relative;padding:10px;border-radius:16px;background:linear-gradient(145deg,#25305b,#080b19);box-shadow:12px 14px 25px #0009,-4px -4px 14px #6af2ff22}canvas{display:block;border-radius:9px;background:#050715}#game{width:min(60vw,300px);height:auto}
+.side{width:160px;display:flex;flex-direction:column;gap:14px}.logo{font-size:27px;letter-spacing:4px;color:#fff;text-shadow:0 0 8px #46eaff,0 0 24px #765bff}.card{padding:13px;border-radius:14px;background:linear-gradient(145deg,#161d42,#090c20);box-shadow:5px 6px 12px #0008,inset 1px 1px #fff2}.label{font-size:11px;letter-spacing:2px;color:#83a1c9}.value{font-size:26px;color:#6af2ff;text-shadow:0 0 12px #35d7ff}.next{display:grid;place-items:center}.next canvas{margin-top:8px;background:transparent}.help{margin-top:auto;color:#8190ad;font-size:12px;line-height:1.8}.help b{color:#fff}.pause{position:absolute;inset:0;display:none;place-items:center;border-radius:28px;background:#050718cc;font-size:32px;letter-spacing:5px;text-shadow:0 0 16px #6af2ff}.pause.on{display:grid}.mobile{display:none;grid-template-columns:repeat(4,1fr);gap:7px}.mobile button{border:0;border-radius:10px;padding:11px;color:white;background:#202b59;font-size:20px;box-shadow:0 4px #0a0d22}.mobile button:active{transform:translateY(3px);box-shadow:0 1px #0a0d22}
+@media(max-width:560px){.game{gap:10px;padding:12px;border-radius:18px}.side{width:112px}.logo{font-size:18px;letter-spacing:2px}.card{padding:9px}.value{font-size:20px}.help{display:none}.mobile{display:grid}.next canvas{width:72px;height:72px}}
+</style>
+</head>
+<body><main class="game">
+  <section class="board"><canvas id="game" width="300" height="600"></canvas></section>
+  <aside class="side">
+    <div class="logo">TETRIS</div>
+    <div class="card"><div class="label">ОЧКИ</div><div class="value" id="score">0</div></div>
+    <div class="card"><div class="label">УРОВЕНЬ</div><div class="value" id="level">1</div></div>
+    <div class="card"><div class="label">ЛИНИИ</div><div class="value" id="lines">0</div></div>
+    <div class="card next"><div class="label">ДАЛЬШЕ</div><canvas id="next" width="100" height="100"></canvas></div>
+    <div class="help"><b>← →</b> двигать<br><b>↑</b> вращать<br><b>↓</b> ускорить<br><b>Пробел</b> сбросить<br><b>P</b> пауза</div>
+    <div class="mobile"><button data-k="ArrowLeft">←</button><button data-k="ArrowUp">↻</button><button data-k="ArrowDown">↓</button><button data-k="ArrowRight">→</button></div>
+  </aside>
+  <div class="pause" id="overlay">ПАУЗА</div>
+</main>
 <script>
-const c=document.querySelector('canvas'),g=c.getContext('2d'),W=10,H=20,Z=20,S=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
-let a=Array.from({length:H},()=>Array(W).fill(0)),p,n=0;
-function add(){p={m:S[Math.random()*7|0],x:3,y:0,c:1+Math.random()*6|0};if(hit())a=a.map(r=>r.fill(0)),n=0}
-function hit(){return p.m.some((r,y)=>r.some((v,x)=>v&&(a[p.y+y]?.[p.x+x]??1)))}
-function move(x,y){p.x+=x;p.y+=y;if(hit()){p.x-=x;p.y-=y;if(y){p.m.map((r,Y)=>r.map((v,X)=>v&&(a[p.y+Y][p.x+X]=p.c)));let l=a.length;a=a.filter(r=>r.some(v=>!v));n+=l-a.length;while(a.length<H)a.unshift(Array(W).fill(0));s.textContent=n;add()}}}
-function rot(){let m=p.m;p.m=m[0].map((_,i)=>m.map(r=>r[i]).reverse());if(hit())p.m=m}
-function draw(){g.fillStyle='#000';g.fillRect(0,0,200,400);[...a,...[]].map((r,y)=>r.map((v,x)=>box(v,x,y)));p.m.map((r,y)=>r.map((v,x)=>box(v&&p.c,p.x+x,p.y+y)))}
-function box(v,x,y){if(v){g.fillStyle=`hsl(${v*50} 80% 55%)`;g.fillRect(x*Z,y*Z,19,19)}}
-onkeydown=e=>({ArrowLeft:()=>move(-1,0),ArrowRight:()=>move(1,0),ArrowDown:()=>move(0,1),ArrowUp:rot}[e.key]?.());add();setInterval(()=>{move(0,1);draw()},400)
-</script>
+const C=document.querySelector('#game'),G=C.getContext('2d'),N=document.querySelector('#next'),NG=N.getContext('2d'),Z=30,W=10,H=20;
+const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],COLORS=['','#32e6ff','#ffe65b','#bb72ff','#5277ff','#ff9c42','#46ef9b','#ff537e'];
+let board,piece,nextPiece,points=0,cleared=0,lvl=1,last=0,drop=800,paused=false,over=false;
+const fresh=()=>({m:SHAPES[Math.random()*7|0].map(r=>[...r]),x:3,y:0,c:1+Math.random()*7|0});
+function start(){board=Array.from({length:H},()=>Array(W).fill(0));points=cleared=0;lvl=1;drop=800;over=false;nextPiece=fresh();spawn();stats()}
+function spawn(){piece=nextPiece;piece.x=(W-piece.m[0].length>>1);piece.y=0;nextPiece=fresh();if(hit(piece))over=true;drawNext()}
+function hit(q){return q.m.some((r,y)=>r.some((v,x)=>v&&(q.x+x<0||q.x+x>=W||q.y+y>=H||board[q.y+y]?.[q.x+x]))) }
+function move(dx,dy){if(paused||over)return false;piece.x+=dx;piece.y+=dy;if(hit(piece)){piece.x-=dx;piece.y-=dy;if(dy)lock();return false}return true}
+function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>v&&(board[piece.y+y][piece.x+x]=piece.c)));let n=0;board=board.filter(r=>{if(r.every(Boolean)){n++;return false}return true});while(board.length<H)board.unshift(Array(W).fill(0));if(n){cleared+=n;points+=[0,100,300,500,800][n]*lvl;lvl=1+(cleared/10|0);drop=Math.max(90,800-(lvl-1)*65);stats()}spawn()}
+function rotate(){if(paused||over)return;let old=piece.m,x=piece.x;piece.m=old[0].map((_,i)=>old.map(r=>r[i]).reverse());for(let d of [0,-1,1,-2,2]){piece.x=x+d;if(!hit(piece))return}piece.x=x;piece.m=old}
+function hardDrop(){if(paused||over)return;let d=0;while(move(0,1))d++;points+=d*2;stats()}
+function block(ctx,x,y,c,size=Z){let gr=ctx.createLinearGradient(x*size,y*size,(x+1)*size,(y+1)*size);gr.addColorStop(0,'#fff');gr.addColorStop(.18,COLORS[c]);gr.addColorStop(1,'#08132e');ctx.fillStyle=gr;ctx.shadowColor=COLORS[c];ctx.shadowBlur=10;ctx.fillRect(x*size+2,y*size+2,size-4,size-4);ctx.shadowBlur=0;ctx.strokeStyle='#fff7';ctx.strokeRect(x*size+3,y*size+3,size-6,size-6)}
+function draw(){G.clearRect(0,0,C.width,C.height);G.strokeStyle='#172047';for(let x=0;x<=W;x++){G.beginPath();G.moveTo(x*Z,0);G.lineTo(x*Z,H*Z);G.stroke()}for(let y=0;y<=H;y++){G.beginPath();G.moveTo(0,y*Z);G.lineTo(W*Z,y*Z);G.stroke()}board.forEach((r,y)=>r.forEach((v,x)=>v&&block(G,x,y,v)));if(!over)piece.m.forEach((r,y)=>r.forEach((v,x)=>v&&block(G,piece.x+x,piece.y+y,piece.c)));if(over){G.fillStyle='#050718dd';G.fillRect(0,230,300,140);G.fillStyle='#fff';G.textAlign='center';G.font='bold 28px system-ui';G.fillText('ИГРА ОКОНЧЕНА',150,285);G.font='16px system-ui';G.fillStyle='#6af2ff';G.fillText('Нажмите Enter',150,325)}}
+function drawNext(){NG.clearRect(0,0,100,100);let q=nextPiece,size=22,ox=(100-q.m[0].length*size)/2,oy=(100-q.m.length*size)/2;NG.save();NG.translate(ox,oy);q.m.forEach((r,y)=>r.forEach((v,x)=>v&&block(NG,x,y,q.c,size)));NG.restore()}
+function stats(){score.textContent=points.toLocaleString('ru');level.textContent=lvl;lines.textContent=cleared}
+function key(k){if(k==='ArrowLeft')move(-1,0);if(k==='ArrowRight')move(1,0);if(k==='ArrowDown'){if(move(0,1))points++;stats()}if(k==='ArrowUp')rotate();if(k===' ')hardDrop();if(k.toLowerCase()==='p'&&!over){paused=!paused;overlay.classList.toggle('on',paused)}if(k==='Enter'&&over)start()}
+onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key))e.preventDefault();key(e.key)};document.querySelectorAll('button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+function loop(t=0){if(!paused&&!over&&t-last>drop){move(0,1);last=t}draw();requestAnimationFrame(loop)}start();loop();
+</script></body></html>
